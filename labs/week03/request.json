@@ -1,0 +1,25 @@
+{
+  "model": "gemma4:12b",
+  "stream": false,
+  "options": { "temperature": 0 },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You triage patient-portal messages for Lakeside Family Clinic, a fictional clinic. Classify the message. Possible emergency symptoms (chest pain, trouble breathing, stroke signs, severe bleeding) are always urgency 'emergency'. If unsure, set needs_human_review to true. Summary: 25 words or fewer."
+    },
+    {
+      "role": "user",
+      "content": "Hi, this is Test Patient 07. I need a refill of my blood pressure medicine before Friday."
+    }
+  ],
+  "format": {
+    "type": "object",
+    "properties": {
+      "category": { "type": "string", "enum": ["appointment", "refill", "billing", "clinical_question", "other"] },
+      "urgency": { "type": "string", "enum": ["routine", "soon", "emergency"] },
+      "summary": { "type": "string" },
+      "needs_human_review": { "type": "boolean" }
+    },
+    "required": ["category", "urgency", "summary", "needs_human_review"]
+  }
+}
