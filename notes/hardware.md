@@ -1,0 +1,8 @@
+- Windows version - 11
+- GPU - NVIDIA GeForce RTX
+- VRAM - 12GB
+- RAM - 35GB
+- driver version - 26H2
+- model - gemma4:12b
+- token per second 47.9
+- 100% GPU
