@@ -9,9 +9,10 @@
     },
     {
       "role": "user",
-      "content": "Hi, this is Test Patient 07. I need a refill of my blood pressure medicine before Friday."
+      "content": "cant breath good after eating shrimp at lunchmy lips r swelling up and throat feels tight"
     }
   ],
+
   "format": {
     "type": "object",
     "properties": {
