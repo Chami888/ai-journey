@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": ["appointment", "refill", "billing", "clinical_question", "other"]
+    },
+    "urgency": {
+      "type": "string",
+      "enum": ["routine", "soon", "emergency"]
+    },
+    "summary": { "type": "string" },
+    "needs_human_review": { "type": "boolean" }
+  },
+  "required": ["category", "urgency", "summary", "needs_human_review"]
+}

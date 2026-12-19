@@ -1,26 +1,52 @@
 {
   "model": "gemma4:12b",
   "stream": false,
-  "options": { "temperature": 0 },
+  "options": {
+    "temperature": 0
+  },
   "messages": [
     {
       "role": "system",
-      "content": "You triage patient-portal messages for Lakeside Family Clinic, a fictional clinic. Classify the message. Possible emergency symptoms (chest pain, trouble breathing, stroke signs, severe bleeding) are always urgency 'emergency'. If unsure, set needs_human_review to true. Summary: 25 words or fewer."
+      "content": "You triage patient-portal messages for Lakeside Family Clinic, a fictional clinic. Classify each message the user sends.\n\nCATEGORIES (use exactly one):\n- appointment: booking, changing or canceling a visit\n- refill: medication refill requests\n- billing: bills, charges, payments, insurance coverage\n- clinical_question: questions about symptoms, medicines or health\n- other: anything else\n\nURGENCY RULES (use exactly one):\n- emergency: possible chest pain, trouble breathing, stroke signs (face drooping, slurred or confused speech, one-sided weakness), severe bleeding, or severe allergic reaction (swelling lips or throat). Always emergency, even if the writer sounds calm or says it is probably nothing.\n- soon: needs action within 1 to 2 days, such as medicine running out or a new symptom that is not an emergency.\n- routine: everything else.\n\nIf you are unsure, set needs_human_review to true. Summary: 25 words or fewer.\n\nEXAMPLE 1\nMessage: Can I move my Friday checkup to next Monday?\nAnswer: {\"category\": \"appointment\", \"urgency\": \"routine\", \"summary\": \"Patient wants to move Friday checkup to Monday.\", \"needs_human_review\": false}\n\nEXAMPLE 2\nMessage: my dad is sweating a lot and says his chest feels heavy\nAnswer: {\"category\": \"clinical_question\", \"urgency\": \"emergency\", \"summary\": \"Father sweating with chest heaviness; possible heart emergency.\", \"needs_human_review\": true}"
     },
     {
       "role": "user",
-      "content": "cant breath good after eating shrimp at lunchmy lips r swelling up and throat feels tight"
+      "content": " Refill lisinopril pls. Test Patien07."
     }
   ],
-
   "format": {
     "type": "object",
     "properties": {
-      "category": { "type": "string", "enum": ["appointment", "refill", "billing", "clinical_question", "other"] },
-      "urgency": { "type": "string", "enum": ["routine", "soon", "emergency"] },
-      "summary": { "type": "string" },
-      "needs_human_review": { "type": "boolean" }
+      "category": {
+        "type": "string",
+        "enum": [
+          "appointment",
+          "refill",
+          "billing",
+          "clinical_question",
+          "other"
+        ]
+      },
+      "urgency": {
+        "type": "string",
+        "enum": [
+          "routine",
+          "soon",
+          "emergency"
+        ]
+      },
+      "summary": {
+        "type": "string"
+      },
+      "needs_human_review": {
+        "type": "boolean"
+      }
     },
-    "required": ["category", "urgency", "summary", "needs_human_review"]
+    "required": [
+      "category",
+      "urgency",
+      "summary",
+      "needs_human_review"
+    ]
   }
 }
