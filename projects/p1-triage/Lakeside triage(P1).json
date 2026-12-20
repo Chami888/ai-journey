@@ -1,0 +1,395 @@
+{
+  "name": "Lakeside triage(P1)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Lakeside Clinic - front desk test",
+        "formDescription": "We'll get back to you soon\n",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "patient_alias"
+            },
+            {
+              "fieldLabel": "message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "757cc00e-ba4d-4251-8a16-d991126d931d",
+      "name": "On form submission",
+      "webhookId": "5c664e62-adbe-47c9-83de-33c61b232081"
+    },
+    {
+      "parameters": {
+        "model": "gemma4:12b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        160,
+        176
+      ],
+      "id": "d8ea72cc-a65c-4192-a1e4-ba8cff02d63b",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "lKNLSPC6e6yIJWdd",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\"appointment\", \"refill\", \"billing\", \"clinical_question\", \"other\"]\n    },\n    \"urgency\": {\n      \"type\": \"string\",\n      \"enum\": [\"routine\", \"soon\", \"emergency\"]\n    },\n    \"summary\": { \"type\": \"string\" },\n    \"needs_human_review\": { \"type\": \"boolean\" }\n  },\n  \"required\": [\"category\", \"urgency\", \"summary\", \"needs_human_review\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        176
+      ],
+      "id": "acfd076c-dd3c-4075-90f3-1f1a17a98da7",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "35d6ba83-2b42-40d9-bd9e-62d3c1172e2a",
+              "leftValue": "={{ $json.output.urgency }}",
+              "rightValue": "emergency",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        512,
+        0
+      ],
+      "id": "9881e5d6-b5e3-4df9-8d75-f9afa4b6432c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "model": "gemma4:12b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        736,
+        288
+      ],
+      "id": "02284268-3acc-4a16-8bdd-65a9121bd0f5",
+      "name": "Ollama Chat Model1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "lKNLSPC6e6yIJWdd",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4daec01a-fe98-4ace-bef5-601c97b2eb07",
+              "name": "=output.category",
+              "value": "={{ $json.output.category }}",
+              "type": "string"
+            },
+            {
+              "id": "4b62ba9e-42a4-442b-a371-0156b7fa907f",
+              "name": "output.urgency",
+              "value": "={{ $json.output.urgency }}",
+              "type": "string"
+            },
+            {
+              "id": "1c9e84e3-c59b-413e-9fdd-4b1c90f1140c",
+              "name": "route",
+              "value": "Nurse - immedeate",
+              "type": "string"
+            },
+            {
+              "id": "68057912-d7ba-48d1-bbb7-c651f7062a57",
+              "name": "draft_reply",
+              "value": "if this is an emergency, call 911 now. A clinic nurse has been alerted to review your massage.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        736,
+        -96
+      ],
+      "id": "7e30b775-5eb8-41d9-86d5-7789ee006ae3",
+      "name": "Emergency route"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You work at the front desk of Lakeside Family Clinic, a fictional clinic.\nDraft a polite reply of 3 sentences or fewer for front-desk staff to review.\nDo not give medical advice. Do not promise specific times or outcomes.\n\nPatient message: {{ $('On form submission').item.json.message }}\nCategory: {{ $json.output.category }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        736,
+        96
+      ],
+      "id": "0929a02c-0d1d-4849-ae9a-4ee2a2248f74",
+      "name": "Draft reply (Basic LLM Chain)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Triage patient-portal messages for Lakeside Family Clinic, a fictional clinic.\nClassify each message the user sends.\n\nCATEGORIES (use exactly one):\n- appointment: booking, changing or canceling a visit\n- refill: medication refill requests\n- billing: bills, charges, payments, insurance coverage\n- clinical_question: questions about symptoms, medicines or health\n- other: anything else\n\nURGENCY RULES (use exactly one):\n- emergency: possible chest pain, trouble breathing, stroke signs (face drooping,\n  slurred or confused speech, one-sided weakness), severe bleeding, or severe\n  allergic reaction (swelling lips or throat). Always emergency, even if the\n  writer sounds calm or says it is probably nothing.\n- soon: needs action within 1 to 2 days, such as medicine running out or a new\n  symptom that is not an emergency.\n- routine: everything else.\n\nIf you are unsure, set needs_human_review to true.\n\nAnswer ONLY with JSON in this format:\n{\"category\": \"...\", \"urgency\": \"...\", \"summary\": \"25 words or fewer\", \"needs_human_review\": true or false}\n\nEXAMPLE 1\nMessage: \"Can I move my Friday checkup to next Monday?\"\nAnswer: {\"category\": \"appointment\", \"urgency\": \"routine\", \"summary\": \"Patient wants to move Friday checkup to Monday.\", \"needs_human_review\": false}\n\nEXAMPLE 2\nMessage: \"my dad is sweating a lot and says his chest feels heavy\"\nAnswer: {\"category\": \"clinical_question\", \"urgency\": \"emergency\", \"summary\": \"Father sweating with chest heaviness; possible heart emergency.\", \"needs_human_review\": true}\n\nMessage: {{ $json.message }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        160,
+        0
+      ],
+      "id": "4c8df60b-4f8f-4211-961a-974317f79389",
+      "name": "Classify (Basic LLM Chain)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43f5e73c-9dcb-4a3e-8f6e-6fe3f2055547",
+              "name": "category",
+              "value": "={{ $('Classify (Basic LLM Chain)').item.json.output.category }}",
+              "type": "string"
+            },
+            {
+              "id": "ab921130-246e-4d02-9d9f-a942f98c56f3",
+              "name": "urgency",
+              "value": "={{ $('Classify (Basic LLM Chain)').item.json.output.urgency }}",
+              "type": "string"
+            },
+            {
+              "id": "c753658e-5521-4d1c-90ed-87041bb7e53d",
+              "name": "route",
+              "value": "Front desk",
+              "type": "string"
+            },
+            {
+              "id": "f1fb2706-3042-4dff-acc7-8b0503a92f37",
+              "name": "draft-reply",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1088,
+        96
+      ],
+      "id": "81fc6b23-2568-415b-b3ba-bb25772c3a1d",
+      "name": "Front desk route"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Triage result",
+        "completionMessage": "=Category: {{ $json.output.category}}\nUrgency: {{ $json.output.urgency }}\nRoute: {{ $json.route }}\n\nDraft reply: {{ $json.draft_reply }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        -96
+      ],
+      "id": "be4ab29f-8005-4ec8-a774-91d94456fc33",
+      "name": "Result",
+      "webhookId": "8e933a6f-7742-431b-b326-2e8022df192a"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Triage result",
+        "completionMessage": "=Category: {{ $json.category }}\nUrgency: {{ $json.urgency }}\nRoute: {{ $json.route }}\n\nDraft reply: {{ $json['draft-reply'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1312,
+        96
+      ],
+      "id": "f20455ee-62d2-46f7-8774-912895f30d20",
+      "name": "Form",
+      "webhookId": "8d9c0a81-c06e-4b96-818a-6b6f5f4fb854"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Classify (Basic LLM Chain)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify (Basic LLM Chain)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Classify (Basic LLM Chain)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Emergency route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Draft reply (Basic LLM Chain)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft reply (Basic LLM Chain)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify (Basic LLM Chain)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft reply (Basic LLM Chain)": {
+      "main": [
+        [
+          {
+            "node": "Front desk route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Front desk route": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emergency route": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "53501b00-2525-406c-99fb-f15a137d9ae6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "06013f41aa9cb4d8b678c55ef322f6175474bac711e2a064c4b9b3f78174d087"
+  },
+  "nodeGroups": [],
+  "id": "uAuqGFt9HFo3w1Dt",
+  "tags": []
+}

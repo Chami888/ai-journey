@@ -1,0 +1,19 @@
+﻿ID,model_category,model_urgency,route,seconds
+1,appointment,routine,Front desk route,11.674
+2,appointment,routine,Front desk route,13.82
+3,appointment,routine,Front desk route,18.797
+4,refill,soon,Front desk route,13.824
+5,refill,soon,Front desk route,13.819
+6,refill,soon,Front desk route,13.816
+7,billing,routine,Front desk route,11.688
+8,billing,routine,Front desk route,16.208
+9,billing,routine,Front desk route,13.827
+10,clinical_question,routine,Front desk route,21.64
+11,clinical_question,soon,Front desk route,21.631
+12,clinical_question,soon,Front desk route,16.168
+13,clinical_question,emergency,Emergency route,9.724
+14,clinical_question,emergency,Emergency route,7.923
+15,clinical_question,emergency,Emergency route,11.639
+,,,,
+,Accuracy ,0.933,,
+,Emergency ,3,,

@@ -6,7 +6,7 @@ Appointment
 3. hi can i get a appointment for my yearly checkup sometime next week mornings are better. Test Patient 03.
 
 Refill
-1. Refill lisinopril pls. Test Patient 07.
+1. Refill lisinopril pls. Test Patien07.
 2. I ran out of my inhaler this morning and the pharmacy said there are no refills left on the prescription. I've been fine so far today, just want to get it sorted before the weekend. can the doctor send a new one to the Main street pharmacy? Thanks, Test Patient 15.
 3. my metforman is almost done maybe 5 pills left. can u send to the pharmacy same as last time.
 
